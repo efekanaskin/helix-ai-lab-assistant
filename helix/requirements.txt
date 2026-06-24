@@ -1,0 +1,46 @@
+# =====================================================
+# HELIX - Required Libraries
+# =====================================================
+
+# Web server
+flask
+flask-cors
+python-dotenv
+firebase-admin
+
+# AI: put GEMINI_API_KEY in helix/.env (see .env.example)
+# Firebase: FIREBASE_CREDENTIALS_PATH=path/to/serviceAccountKey.json
+
+# =====================================================
+# Raspberry Pi hardware libraries
+# Install these only on the Raspberry Pi
+# NOT needed on laptop (simulation mode works without them)
+# =====================================================
+
+# DHT22 on Pi GPIO4 (optional if using Arduino)
+# pip install adafruit-circuitpython-dht
+
+# DHT22 on Arduino → Pi UART (HELIX_SENSOR_SOURCE=arduino)
+pyserial
+
+# OLED display (SSD1306) — optional I2C module; set HELIX_OLED_ENABLED=true
+# luma.oled
+# pillow
+
+# Speaker / TTS (MAX98357A I2S — espeak + aplay, not 3.5 mm jack)
+# sudo apt install -y espeak-ng alsa-utils
+
+# Microphone: arecord (alsa-utils) + Vosk offline STT
+vosk
+
+# Pi HDMI face display (wallpaper mode — install: sudo apt install -y feh)
+# pygame removed: fullscreen pygame blocked touch screen
+
+# Text-to-speech: Piper neural voice (en_US-lessac-medium)
+piper-tts
+# sudo apt install -y alsa-utils espeak-ng
+# Model: helix/models/vosk-model-small-en-us-0.15 (download from alphacephei.com/vosk/models)
+
+# Arduino DHT22 over UART (optional)
+# pip install pyserial
+# Pi: add user to dialout — sudo usermod -aG dialout $USER

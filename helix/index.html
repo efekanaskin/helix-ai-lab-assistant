@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HELIX — Lab Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================
+           CSS VARIABLES
+        ===================================================== */
+        :root {
+            --bg: #f5f4f0;
+            --surface: #ffffff;
+            --surface-2: #f0efe9;
+            --border: #e2e0d8;
+            --text: #1a1916;
+            --text-2: #6b6960;
+            --text-3: #9b9a94;
+            --accent: #2563eb;
+            --accent-light: #eff6ff;
+            --success: #16a34a;
+            --success-light: #f0fdf4;
+            --warning: #d97706;
+            --warning-light: #fffbeb;
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+        }
+
+        /* =====================================================
+           RESET & BASE
+        ===================================================== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* =====================================================
+           LAYOUT
+        ===================================================== */
+        .app {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        /* =====================================================
+           HEADER
+        ===================================================== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-mark {
+            width: 40px;
+            height: 40px;
+            background: var(--text);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-mark svg {
+            width: 22px;
+            height: 22px;
+            fill: white;
+        }
+
+        .logo-text {
+            font-family: 'DM Mono', monospace;
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+        }
+
+        .logo-sub {
+            font-size: 12px;
+            color: var(--text-3);
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-2);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 999px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text-3);
+        }
+
+        .status-dot.online { background: var(--success); }
+        .status-dot.pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* =====================================================
+           LOGIN SECTION
+        ===================================================== */
+        #loginSection {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 40px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            max-width: 480px;
+            margin: 60px auto;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            background: var(--surface-2);
+            padding: 4px;
+            border-radius: var(--radius-sm);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            color: var(--text-2);
+            font-family: inherit;
+        }
+
+        .auth-tab.active {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: var(--shadow);
+        }
+
+        .auth-form {
+            text-align: left;
+        }
+
+        .auth-field {
+            margin-bottom: 12px;
+        }
+
+        .auth-field label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-2);
+            margin-bottom: 6px;
+        }
+
+        .auth-field input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .auth-submit {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        #loginSection h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        #loginSection p {
+            color: var(--text-2);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"], input[type="email"] {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 14px;
+            background: var(--surface);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--text-3);
+            margin-top: 8px;
+        }
+
+        /* =====================================================
+           BUTTONS
+        ===================================================== */
+        button {
+            font-family: 'DM Sans', sans-serif;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: var(--radius-sm);
+            transition: all 0.15s;
+        }
+
+        .btn-primary {
+            background: var(--text);
+            color: white;
+            padding: 10px 20px;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover { background: #333; }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-secondary {
+            background: var(--surface-2);
+            color: var(--text);
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { background: var(--border); }
+
+        .btn-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+            padding: 8px 16px;
+            border: 1px solid #fecaca;
+        }
+
+        .btn-danger:hover { background: #fecaca; }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-full { width: 100%; }
+
+        /* =====================================================
+           MAIN DASHBOARD
+        ===================================================== */
+        #dashboard { display: none; }
+
+        .user-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--accent-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .user-name {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-3);
+        }
+
+        /* =====================================================
+           GRID LAYOUT
+        ===================================================== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        /* =====================================================
+           CARDS
+        ===================================================== */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-3);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title-icon {
+            width: 18px;
+            height: 18px;
+            opacity: 0.5;
+        }
+
+        /* =====================================================
+           STAT CARDS
+        ===================================================== */
+        .stat-value {
+            font-family: 'DM Mono', monospace;
+            font-size: 32px;
+            font-weight: 500;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-unit {
+            font-size: 13px;
+            color: var(--text-3);
+        }
+
+        .stat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .badge-blue { background: var(--accent-light); color: var(--accent); }
+        .badge-green { background: var(--success-light); color: var(--success); }
+        .badge-yellow { background: var(--warning-light); color: var(--warning); }
+        .badge-gray { background: var(--surface-2); color: var(--text-2); }
+
+        /* =====================================================
+           COMMAND INPUT
+        ===================================================== */
+        .command-area {
+            margin-bottom: 16px;
+        }
+
+        .command-input-wrap {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .command-input-wrap input {
+            flex: 1;
+            font-family: 'DM Mono', monospace;
+            font-size: 14px;
+        }
+
+        .quick-commands {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .quick-cmd {
+            font-size: 12px;
+            padding: 5px 10px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-2);
+            cursor: pointer;
+            font-family: 'DM Mono', monospace;
+            transition: all 0.15s;
+        }
+
+        .quick-cmd:hover {
+            background: var(--text);
+            color: white;
+            border-color: var(--text);
+        }
+
+        /* =====================================================
+           RESPONSE AREA
+        ===================================================== */
+        .response-area {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            font-family: 'DM Mono', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--text-2);
+            min-height: 40px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .response-area.success {
+            background: var(--success-light);
+            color: #166534;
+            border-color: #bbf7d0;
+        }
+
+        .response-area.error {
+            background: var(--danger-light);
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        .exp-step-block {
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        #commandResponse,
+        #experimentResult {
+            margin-top: 0;
+            padding-top: 4px;
+            padding-bottom: 6px;
+            min-height: 0;
+        }
+
+        #experimentResult {
+            white-space: normal;
+        }
+
+        #expPlainText,
+        #expIntroText,
+        #expStepText {
+            white-space: pre-wrap;
+        }
+
+        #expIntroText:empty,
+        #expStepText:empty {
+            display: none !important;
+        }
+
+        /* =====================================================
+           QUIZ SECTION
+        ===================================================== */
+        .quiz-topic-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .quiz-questions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-q {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .quiz-q-num {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: var(--text-3);
+            margin-bottom: 4px;
+        }
+
+        .quiz-mcq-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .quiz-mcq-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            background: var(--surface);
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .quiz-mcq-option:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .quiz-mcq-option input {
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        /* =====================================================
+           TIMER
+        ===================================================== */
+        .timer-display {
+            font-family: 'DM Mono', monospace;
+            font-size: 48px;
+            font-weight: 300;
+            text-align: center;
+            padding: 20px 0;
+            color: var(--text);
+            letter-spacing: 0.04em;
+        }
+
+        .timer-display.running { color: var(--accent); }
+        .timer-display.done { color: var(--success); }
+
+        .timer-controls {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .timer-presets {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* =====================================================
+           VOICE
+        ===================================================== */
+        .voice-status-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .voice-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-3);
+            flex-shrink: 0;
+        }
+
+        .voice-dot.active {
+            background: var(--success);
+            animation: voice-pulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes voice-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.3); }
+        }
+
+        .voice-mic-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .voice-mic-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+        .voice-mic-btn.listening {
+            border-color: var(--accent);
+            background: var(--accent-light);
+            animation: voice-pulse 1.2s ease-in-out infinite;
+        }
+
+        .voice-controls {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* =====================================================
+           LOGS TABLE
+        ===================================================== */
+        .logs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 10px;
+            background: var(--surface-2);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+        }
+
+        .log-time {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: var(--text-3);
+            white-space: nowrap;
+            margin-top: 2px;
+        }
+
+        .log-data { color: var(--text); line-height: 1.4; }
+        .log-user { font-size: 11px; color: var(--text-3); }
+
+        /* =====================================================
+           NOTIFICATION TOAST
+        ===================================================== */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--text);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            box-shadow: var(--shadow-md);
+            transform: translateY(80px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1000;
+            max-width: 320px;
+        }
+
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* =====================================================
+           LOADING SPINNER
+        ===================================================== */
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* =====================================================
+           SECTION HEADER
+        ===================================================== */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* =====================================================
+           FADE IN ANIMATION
+        ===================================================== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in { animation: fadeIn 0.3s ease forwards; }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-3);
+            font-size: 14px;
+            padding: 20px;
+        }
+
+        .user-bar .menu-btn {
+            display: flex; flex-direction: column; justify-content: center; gap: 5px;
+            width: 40px; height: 40px; padding: 8px; border: 1px solid var(--border);
+            border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; flex-shrink: 0;
+        }
+        .user-bar .menu-btn span { display: block; height: 2px; background: var(--text); border-radius: 1px; }
+        .side-overlay { display: none; position: fixed; inset: 0; background: rgba(26,25,22,0.35); z-index: 900; }
+        .side-overlay.open { display: block; }
+        .side-panel {
+            position: fixed; top: 0; left: 0; width: min(360px, 92vw); height: 100vh;
+            background: var(--surface); border-right: 1px solid var(--border); z-index: 901;
+            transform: translateX(-100%); transition: transform 0.25s ease;
+            display: flex; flex-direction: column; box-shadow: var(--shadow-md);
+        }
+        .side-panel.open { transform: translateX(0); }
+        .side-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 18px; border-bottom: 1px solid var(--border); }
+        .side-close { border: none; background: var(--surface-2); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+        .side-nav { display: flex; flex-direction: column; gap: 6px; padding: 14px 12px; border-bottom: 1px solid var(--border); }
+        .side-nav-btn { text-align: left; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; }
+        .side-nav-btn:hover, .side-nav-btn.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+        .side-panel-body { flex: 1; overflow-y: auto; padding: 14px 16px 24px; }
+        .side-list-item { padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; cursor: pointer; }
+        .side-list-item:hover { background: var(--surface-2); }
+        .side-list-title { font-weight: 500; font-size: 14px; margin-bottom: 4px; }
+        .side-list-meta { font-size: 12px; color: var(--text-3); }
+        .side-back { font-size: 13px; color: var(--accent); cursor: pointer; margin-bottom: 12px; border: none; background: none; font-family: inherit; }
+        .exp-scale-row { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 12px; }
+        .scale-controls { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        #scaleFactor { width: 88px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: inherit; }
+        .scale-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .exp-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        .response-below-actions {
+            margin-top: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="logo">
+            <div class="logo-mark">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L4 6v6c0 5.1 3.4 9.8 8 11 4.6-1.2 8-5.9 8-11V6l-8-4z"/>
+                </svg>
+            </div>
+            <div>
+                <div class="logo-text">HELIX</div>
+                <div class="logo-sub">Lab Assistant · Bahçeşehir University</div>
+            </div>
+        </div>
+        <div class="header-status" id="headerStatus">
+            <div class="status-dot pulse" id="statusDot"></div>
+            <span id="statusText">Connecting...</span>
+        </div>
+    </div>
+
+    <!-- AUTH SECTION -->
+    <div id="loginSection">
+        <h2>Welcome to HELIX</h2>
+        <p>Bahçeşehir University Genetics Lab — sign in or create an account.</p>
+
+        <div class="auth-tabs">
+            <button type="button" class="auth-tab active" id="tabLogin" onclick="showAuthTab('login')">Login</button>
+            <button type="button" class="auth-tab" id="tabSignup" onclick="showAuthTab('signup')">Sign up</button>
+        </div>
+
+        <div id="loginForm" class="auth-form">
+            <div class="auth-field">
+                <label for="loginEmail">University email</label>
+                <input type="email" id="loginEmail" placeholder="your.name@bahcesehir.edu.tr"
+                    onkeydown="if(event.key==='Enter') login()" />
+            </div>
+            <div class="auth-field">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Your password"
+                    onkeydown="if(event.key==='Enter') login()" />
+            </div>
+            <button type="button" class="btn-primary auth-submit" id="loginBtn" onclick="login()">Sign in</button>
+        </div>
+
+        <div id="signupForm" class="auth-form" style="display: none;">
+            <div class="auth-field">
+                <label for="signupEmail">University email</label>
+                <input type="email" id="signupEmail" placeholder="your.name@bahcesehir.edu.tr" />
+            </div>
+            <div class="auth-field">
+                <label for="signupPassword">Password (min. 6 characters)</label>
+                <input type="password" id="signupPassword" placeholder="Choose a password" />
+            </div>
+            <div class="auth-field">
+                <label for="signupPassword2">Confirm password</label>
+                <input type="password" id="signupPassword2" placeholder="Repeat password"
+                    onkeydown="if(event.key==='Enter') signUp()" />
+            </div>
+            <button type="button" class="btn-primary auth-submit" id="signupBtn" onclick="signUp()">Create account</button>
+        </div>
+
+        <div class="hint" style="margin-top: 16px;">Only @bahcesehir.edu.tr accounts are allowed</div>
+        <div id="helixBusyHint" style="font-size: 13px; margin-top: 10px; color: var(--text-muted);"></div>
+        <div id="loginError" style="color: var(--danger); font-size: 13px; margin-top: 12px;"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard">
+
+        <!-- USER BAR -->
+        <div class="user-bar fade-in">
+            <button type="button" class="menu-btn" onclick="openSidePanel()" aria-label="Menu" title="My lab">
+                <span></span><span></span><span></span>
+            </button>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">N</div>
+                <div>
+                    <div class="user-name" id="userNameDisplay">—</div>
+                    <div class="user-role">Lab Member · HELIX Active</div>
+                </div>
+            </div>
+            <button class="btn-danger btn-sm" onclick="logout()">Sign out</button>
+        </div>
+
+        <!-- ROW 1: Temperature + Timer -->
+        <div class="grid-2">
+
+            <!-- TEMPERATURE -->
+            <div class="card fade-in">
+                <div class="card-title">🌡️ Environment</div>
+                <div class="stat-value" id="tempValue">—</div>
+                <div class="stat-unit">°C room temperature</div>
+                <div style="margin-top: 8px;">
+                    <span class="stat-badge badge-blue" id="humidityBadge">— % humidity</span>
+                    <span class="stat-badge badge-gray" id="tempModeBadge">—</span>
+                </div>
+                <button class="btn-secondary btn-sm" style="margin-top: 14px;" onclick="checkTemperature()">
+                    Refresh
+                </button>
+            </div>
+
+            <!-- TIMER -->
+            <div class="card fade-in">
+                <div class="card-title">⏱ Timer</div>
+                <div class="timer-display" id="timerDisplay">00:00</div>
+                <div class="timer-presets">
+                    <button class="quick-cmd" onclick="setTimer(30)">30s</button>
+                    <button class="quick-cmd" onclick="setTimer(60)">1m</button>
+                    <button class="quick-cmd" onclick="setTimer(300)">5m</button>
+                    <button class="quick-cmd" onclick="setTimer(600)">10m</button>
+                    <button class="quick-cmd" onclick="setTimer(1800)">30m</button>
+                </div>
+                <div style="margin-top: 10px; display: flex; gap: 8px; justify-content: center;">
+                    <button class="btn-secondary btn-sm" onclick="cancelTimer()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VOICE (Pi microphone only) -->
+        <div class="card fade-in" style="margin-bottom: 16px;">
+            <div class="card-title">🎙 Lab Voice — Hey Helix</div>
+            <p style="font-size: 12px; color: var(--text-2); margin-bottom: 12px;">
+                Speak to the <strong>Raspberry Pi microphone</strong> (not your phone).
+                After login, HELIX listens automatically. Say <strong>Hey Helix</strong>, then your command.
+            </p>
+            <div class="voice-status-row">
+                <span class="voice-dot" id="voiceDot"></span>
+                <span id="voiceStatusText" style="font-size: 13px; color: var(--text-2);">Checking Pi microphone...</span>
+            </div>
+            <div class="voice-controls">
+                <button type="button" class="btn-primary btn-sm" id="btnPiDaemon" onclick="togglePiDaemon()">Restart Pi voice</button>
+            </div>
+            <div id="voiceResponse" class="response-area" style="margin-top: 14px; min-height: 48px;">
+                Examples: Hey Helix, next step · set a timer for 20 minutes · what is PCR?
+            </div>
+        </div>
+
+        <!-- ROW 2: COMMAND INPUT -->
+        <div class="card fade-in command-area" style="margin-bottom: 16px;">
+            <div class="card-title">⌨️ Ask HELIX</div>
+            <p style="font-size: 12px; color: var(--text-3); margin-bottom: 10px;">
+                Type a question, or use voice above for hands-free control.
+            </p>
+            <div class="command-input-wrap">
+                <input type="text" id="commandInput" placeholder="e.g. What is PCR? Why use lysis buffer?"
+                    onkeydown="if(event.key==='Enter') sendCommand()" />
+                <button class="btn-primary" onclick="sendCommand()">Send</button>
+            </div>
+            <div class="quick-commands">
+                <span class="quick-cmd" onclick="fillCommand('What is the room temperature?')">🌡 Temperature</span>
+                <span class="quick-cmd" onclick="fillCommand('What is PCR and how does it work?')">🤖 Explain PCR</span>
+                <span class="quick-cmd" onclick="fillCommand('Why is lysis buffer used in DNA extraction?')">🧬 Why lysis buffer?</span>
+                <span class="quick-cmd" onclick="fillCommand('system status')">📊 Status</span>
+                <span class="quick-cmd" onclick="fillCommand('help')">❓ Help</span>
+            </div>
+            <div class="response-below-actions">
+                <div id="commandResponse" class="response-area">Ready. Type a command above or use a quick button.</div>
+            </div>
+        </div>
+
+        <!-- EXPERIMENT (AI-guided) -->
+        <div class="card fade-in" style="margin-bottom: 16px;">
+            <div class="card-title">🧬 Today's Experiment</div>
+            <p style="font-size: 13px; color: var(--text-2); margin-bottom: 12px;">
+                Guided bench protocol only — step by step with volumes. Optional multiple-choice quiz after all steps.
+            </p>
+            <textarea id="experimentInput" rows="3" placeholder="e.g. PCR amplification of a 500bp gene fragment"
+                style="width:100%; padding:12px 14px; border:1px solid var(--border); border-radius:var(--radius-sm); font-family:inherit; font-size:14px; resize:vertical; margin-bottom:10px;"></textarea>
+            <label style="display:flex; align-items:center; gap:8px; font-size:14px; margin-bottom:12px; cursor:pointer;">
+                <input type="checkbox" id="withQuizCheck" />
+                With quiz (4 multiple-choice questions after steps, scored out of 100)
+            </label>
+            <div id="quizAnswerArea" style="display:none; margin-bottom:12px;">
+                <div id="quizMcqForm" class="quiz-mcq-form"></div>
+                <button id="saveQuizBtn" class="btn-primary btn-sm" style="display:none; margin-top:12px;"
+                    onclick="saveQuizAnswers()">Save answers</button>
+            </div>
+            <div id="expScaleRow" class="exp-scale-row" style="display:none;">
+                <label for="scaleFactor" style="font-size:12px;color:var(--text-2);display:block;margin-bottom:8px;">Amount scale</label>
+                <div class="scale-controls">
+                    <input type="number" id="scaleFactor" value="1" min="0.2" max="5" step="0.1" />
+                    <span style="font-size:13px;color:var(--text-3);">× reagent volumes only</span>
+                </div>
+                <div class="scale-presets">
+                    <button type="button" class="quick-cmd" onclick="setScalePreset(0.2)">×0.2</button>
+                    <button type="button" class="quick-cmd" onclick="setScalePreset(0.5)">×0.5</button>
+                    <button type="button" class="quick-cmd" onclick="setScalePreset(1)">×1</button>
+                    <button type="button" class="quick-cmd" onclick="setScalePreset(2)">×2</button>
+                    <button type="button" class="quick-cmd" onclick="setScalePreset(5)">×5</button>
+                </div>
+                <button type="button" class="btn-secondary btn-sm" onclick="changeAmounts()">Change amounts</button>
+            </div>
+            <div class="exp-btn-row">
+                <button type="button" class="btn-primary btn-sm" id="btnGenerateExp" onclick="generateExperiment()">Generate experiment</button>
+                <button type="button" class="btn-primary btn-sm" id="btnStartRunExp" style="display:none;" onclick="beginExperimentRun()">Start experiment</button>
+                <button type="button" class="btn-secondary btn-sm" id="btnPrevExp" style="display:none;" onclick="previousExperimentStep()">Previous step</button>
+                <button type="button" class="btn-secondary btn-sm" id="btnNextExp" style="display:none;" onclick="nextExperimentStep()">Next step</button>
+                <button type="button" class="btn-secondary btn-sm" id="btnCancelExp" style="display:none;" onclick="cancelExperiment()">Cancel</button>
+            </div>
+            <div class="response-below-actions">
+                <div id="experimentResult" class="response-area"><div id="expIntroText"></div><div id="expStepText" class="exp-step-block"></div><div id="expPlainText">Describe your experiment and press Generate experiment.</div></div>
+            </div>
+        </div>
+
+        <!-- LOGS -->
+        <div class="card fade-in">
+                <div class="section-header" style="margin-bottom: 10px;">
+                    <div class="card-title" style="margin-bottom: 0;">📋 Activity Logs</div>
+                    <button class="btn-secondary btn-sm" onclick="loadLogs()">Refresh</button>
+                </div>
+                <div id="logsList" class="logs-list">
+                    <div class="empty-state">No logs yet</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="side-overlay" id="sideOverlay" onclick="closeSidePanel()"></div>
+    <aside class="side-panel" id="sidePanel">
+        <div class="side-panel-header">
+            <h3>My lab</h3>
+            <button type="button" class="side-close" onclick="closeSidePanel()">×</button>
+        </div>
+        <nav class="side-nav">
+            <button type="button" class="side-nav-btn active" data-section="experiments" onclick="openMySection('experiments')">My experiments</button>
+            <button type="button" class="side-nav-btn" data-section="notes" onclick="openMySection('notes')">My notes</button>
+            <button type="button" class="side-nav-btn" data-section="grades" onclick="openMySection('grades')">My grades</button>
+        </nav>
+        <div class="side-panel-body" id="sidePanelContent"><div class="empty-state">Choose a section</div></div>
+    </aside>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast"></div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+    import {
+        getAuth,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword,
+        signOut,
+    } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+
+    const UNIVERSITY_SUFFIX = "@bahcesehir.edu.tr";
+    const FIREBASE_NOT_CONFIGURED = "Firebase is not configured on the server. Set FIREBASE_API_KEY in helix/.env.";
+
+    function requireUniversityEmail(email) {
+        const e = (email || "").trim().toLowerCase();
+        if (!e.endsWith(UNIVERSITY_SUFFIX)) {
+            throw new Error("Only @bahcesehir.edu.tr university emails are allowed.");
+        }
+        return e;
+    }
+
+    function mapAuthError(err) {
+        const code = err?.code || "";
+        const messages = {
+            "auth/email-already-in-use": "This email is already registered. Try Login.",
+            "auth/invalid-email": "Invalid email address.",
+            "auth/weak-password": "Password must be at least 6 characters.",
+            "auth/invalid-credential": "Wrong email or password.",
+            "auth/wrong-password": "Wrong password.",
+            "auth/user-not-found": "No account found. Sign up first.",
+            "auth/too-many-requests": "Too many attempts. Wait a moment and try again.",
+        };
+        return messages[code] || err?.message || "Authentication failed.";
+    }
+
+    function stubHelixAuth(message) {
+        const fail = async () => {
+            throw new Error(message);
+        };
+        window.helixAuth = {
+            signUp: fail,
+            signIn: fail,
+            signOut: async () => {},
+            getIdToken: async () => null,
+            mapAuthError,
+        };
+    }
+
+    async function initHelixFirebase() {
+        const res = await fetch("/public/firebase-config");
+        if (!res.ok) {
+            console.warn("[HELIX] Could not load Firebase config from server.");
+            stubHelixAuth(FIREBASE_NOT_CONFIGURED);
+            return;
+        }
+
+        const firebaseConfig = await res.json();
+        if (!firebaseConfig.apiKey) {
+            console.warn("[HELIX] FIREBASE_API_KEY missing in server .env");
+            stubHelixAuth(FIREBASE_NOT_CONFIGURED);
+            return;
+        }
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        window.helixAuth = {
+            async signUp(email, password) {
+                const e = requireUniversityEmail(email);
+                const cred = await createUserWithEmailAndPassword(auth, e, password);
+                return cred.user.getIdToken();
+            },
+            async signIn(email, password) {
+                const e = requireUniversityEmail(email);
+                const cred = await signInWithEmailAndPassword(auth, e, password);
+                return cred.user.getIdToken();
+            },
+            async signOut() {
+                await signOut(auth);
+            },
+            async getIdToken() {
+                if (!auth.currentUser) return null;
+                return auth.currentUser.getIdToken(true);
+            },
+            mapAuthError,
+        };
+    }
+
+    initHelixFirebase()
+        .catch((err) => {
+            console.error("[HELIX] Firebase init failed:", err);
+            stubHelixAuth(FIREBASE_NOT_CONFIGURED);
+        })
+        .finally(() => {
+            window.dispatchEvent(new Event("helix-firebase-ready"));
+        });
+</script>
+
+<script>
+    // =====================================================
+    // CONFIG
+    // =====================================================
+    const BASE_URL = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+        ? window.location.origin
+        : 'http://192.168.1.14:5001';
+    let token = localStorage.getItem('helix_token');
+    let currentUser = localStorage.getItem('helix_user');
+    let timerInterval = null;
+    let timerPollInterval = null;
+    let timerEventSource = null;
+    let timerPollListenersAttached = false;
+    let sensorPollInterval = null;
+    let sensorEventSource = null;
+    let sensorPollListenersAttached = false;
+    let timerSeconds = 0;
+    let serverTimerWasActive = false;
+    let currentQuizQuestions = [];
+    let experimentPollInterval = null;
+    let lastExperimentSyncKey = null;
+    let experimentActiveOnServer = false;
+    let experimentSyncInFlight = false;
+    let lastExperimentButtonPhase = null;
+    let cachedExperimentIntroKey = null;
+    let cachedExperimentIntroText = '';
+    let lastTokenRefreshMs = 0;
+    const TOKEN_REFRESH_INTERVAL_MS = 5 * 60 * 1000;
+
+    // =====================================================
+    // INIT
+    // =====================================================
+    function waitForFirebase() {
+        return new Promise((resolve) => {
+            if (window.helixAuth) return resolve();
+            window.addEventListener('helix-firebase-ready', () => resolve(), { once: true });
+        });
+    }
+
+    window.onload = async () => {
+        await checkServer();
+        await refreshHelixAvailability();
+        await waitForFirebase();
+        if (token && currentUser) {
+            const valid = await verifySession();
+            if (valid) {
+                showDashboard();
+                checkTemperature();
+                loadLogs();
+            } else {
+                clearLocalSession();
+            }
+        }
+    };
+
+    function clearLocalSession() {
+        token = null;
+        currentUser = null;
+        localStorage.removeItem('helix_token');
+        localStorage.removeItem('helix_user');
+    }
+
+    function showAuthTab(tab) {
+        document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+        document.getElementById('signupForm').style.display = tab === 'signup' ? 'block' : 'none';
+        document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
+        document.getElementById('tabSignup').classList.toggle('active', tab === 'signup');
+        document.getElementById('loginError').textContent = '';
+    }
+
+    async function verifySession() {
+        try {
+            const data = await apiCall('GET', '/status');
+            return data.success === true;
+        } catch {
+            return false;
+        }
+    }
+
+    async function checkServer() {
+        try {
+            const res = await fetch(`${BASE_URL}/`);
+            if (res.ok) {
+                document.getElementById('statusDot').className = 'status-dot online pulse';
+                document.getElementById('statusText').textContent = 'Backend online';
+            }
+        } catch {
+            document.getElementById('statusText').textContent = 'Backend offline';
+        }
+    }
+
+    async function refreshHelixAvailability() {
+        const el = document.getElementById('helixBusyHint');
+        if (!el) return;
+        try {
+            const res = await fetch(`${BASE_URL}/availability`);
+            const data = await res.json();
+            if (data.available) {
+                el.style.color = 'var(--success, #22c55e)';
+                el.textContent =
+                    'HELIX is available. One person at a time · max 2 h session · 20 min idle logout.';
+            } else {
+                el.style.color = 'var(--danger)';
+                el.textContent = data.message || 'HELIX is in use. Please wait.';
+            }
+        } catch {
+            el.textContent = '';
+        }
+    }
+
+    async function ensureHelixAvailable(email) {
+        const res = await fetch(`${BASE_URL}/availability`);
+        const data = await res.json();
+        if (data.available) return;
+        const norm = (email || '').trim().toLowerCase();
+        const active = (data.active_user || '').trim().toLowerCase();
+        if (norm && active && norm === active) return;
+        await refreshHelixAvailability();
+        throw new Error(data.message || 'HELIX is in use by another researcher.');
+    }
+
+    function handleSessionEnded(message) {
+        clearLocalSession();
+        document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('loginSection').style.display = 'block';
+        document.getElementById('loginError').textContent = message || 'Session ended. Please sign in again.';
+        refreshHelixAvailability();
+        showToast('Session ended');
+    }
+
+    // =====================================================
+    // AUTH (Firebase + HELIX backend session)
+    // =====================================================
+    async function startHelixSession(idToken, email) {
+        const res = await fetch(`${BASE_URL}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken }),
+        });
+        const data = await res.json();
+        if (!data.success) {
+            throw new Error(data.message || 'Could not start HELIX session.');
+        }
+        token = data.token;
+        currentUser = email;
+        localStorage.setItem('helix_token', token);
+        localStorage.setItem('helix_user', email);
+        document.getElementById('loginError').textContent = '';
+        showDashboard();
+        checkTemperature();
+        loadLogs();
+        showToast('Welcome to HELIX');
+        return data;
+    }
+
+    async function login() {
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        if (!email || !password) {
+            document.getElementById('loginError').textContent = 'Enter email and password.';
+            return;
+        }
+
+        const btn = document.getElementById('loginBtn');
+        btn.innerHTML = '<span class="spinner"></span>';
+        btn.disabled = true;
+
+        try {
+            await ensureHelixAvailable(email.trim().toLowerCase());
+            const idToken = await window.helixAuth.signIn(email, password);
+            await startHelixSession(idToken, email.trim().toLowerCase());
+            await refreshHelixAvailability();
+        } catch (e) {
+            document.getElementById('loginError').textContent =
+                window.helixAuth?.mapAuthError(e) || e.message || 'Login failed.';
+        }
+
+        btn.innerHTML = 'Sign in';
+        btn.disabled = false;
+    }
+
+    async function signUp() {
+        const email = document.getElementById('signupEmail').value.trim();
+        const password = document.getElementById('signupPassword').value;
+        const password2 = document.getElementById('signupPassword2').value;
+
+        if (!email || !password) {
+            document.getElementById('loginError').textContent = 'Fill in all fields.';
+            return;
+        }
+        if (password.length < 6) {
+            document.getElementById('loginError').textContent = 'Password must be at least 6 characters.';
+            return;
+        }
+        if (password !== password2) {
+            document.getElementById('loginError').textContent = 'Passwords do not match.';
+            return;
+        }
+
+        const btn = document.getElementById('signupBtn');
+        btn.innerHTML = '<span class="spinner"></span>';
+        btn.disabled = true;
+
+        try {
+            await ensureHelixAvailable(email.trim().toLowerCase());
+            const idToken = await window.helixAuth.signUp(email, password);
+            await startHelixSession(idToken, email.trim().toLowerCase());
+            await refreshHelixAvailability();
+            showToast('Account created');
+        } catch (e) {
+            document.getElementById('loginError').textContent =
+                window.helixAuth?.mapAuthError(e) || e.message || 'Sign up failed.';
+        }
+
+        btn.innerHTML = 'Create account';
+        btn.disabled = false;
+    }
+
+    async function logout() {
+        try { await apiCall('POST', '/voice/daemon/stop'); } catch {}
+        stopTimerPolling();
+        stopSensorPolling();
+        stopExperimentPolling();
+        try {
+            await apiCall('GET', '/logout');
+        } catch {}
+        try {
+            await window.helixAuth.signOut();
+        } catch {}
+        clearLocalSession();
+        document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('loginSection').style.display = 'block';
+        await refreshHelixAvailability();
+        showToast('Signed out');
+    }
+
+    // =====================================================
+    // DASHBOARD
+    // =====================================================
+    function showDashboard() {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+        const initial = currentUser ? currentUser[0].toUpperCase() : '?';
+        document.getElementById('userAvatar').textContent = initial;
+        document.getElementById('userNameDisplay').textContent = currentUser;
+        ensurePiVoiceDaemon();
+        setTimeout(() => {
+            connectTimerStream();
+            connectSensorStream();
+            startExperimentPolling();
+        }, 1200);
+    }
+
+    // =====================================================
+    // API HELPER
+    // =====================================================
+    async function apiCall(method, path, body = null) {
+        const now = Date.now();
+        if (window.helixAuth && (now - lastTokenRefreshMs > TOKEN_REFRESH_INTERVAL_MS)) {
+            try {
+                const fresh = await window.helixAuth.getIdToken();
+                if (fresh) {
+                    token = fresh;
+                    localStorage.setItem('helix_token', token);
+                    lastTokenRefreshMs = now;
+                }
+            } catch {}
+        }
+        const opts = {
+            method,
+            headers: { 'Authorization': `Bearer ${token}` }
+        };
+        if (body) {
+            opts.headers['Content-Type'] = 'application/json';
+            opts.body = JSON.stringify(body);
+        }
+        const res = await fetch(`${BASE_URL}${path}`, opts);
+        const data = await res.json();
+        if (!data.success && data.type === 'permission' && token) {
+            const msg = (data.message || '').toLowerCase();
+            if (msg.includes('session ended') || msg.includes('inactivity') ||
+                msg.includes('hour limit')) {
+                handleSessionEnded(data.message);
+            }
+        }
+        return data;
+    }
+
+    // =====================================================
+    // TEMPERATURE
+    // =====================================================
+    function renderSensorStatus(data) {
+        const tempEl = document.getElementById('tempValue');
+        const humEl = document.getElementById('humidityBadge');
+        const modeEl = document.getElementById('tempModeBadge');
+
+        if (!data || !data.success || data.temperature == null) {
+            tempEl.textContent = '—';
+            humEl.textContent = '— % humidity';
+            modeEl.textContent = data?.error || 'Sensor offline';
+            modeEl.className = 'stat-badge badge-gray';
+            return;
+        }
+
+        tempEl.textContent = data.temperature;
+        humEl.textContent = `${data.humidity}% humidity`;
+        modeEl.textContent = data.stale ? `${data.mode} · stale` : data.mode;
+        modeEl.className = 'stat-badge badge-gray';
+    }
+
+    async function checkTemperature() {
+        await syncSensorFromServer();
+    }
+
+    function connectSensorStream() {
+        if (sensorEventSource) {
+            sensorEventSource.close();
+            sensorEventSource = null;
+        }
+        if (!token) return;
+
+        const url = `${BASE_URL}/sensor/stream?token=${encodeURIComponent(token)}`;
+        sensorEventSource = new EventSource(url);
+        sensorEventSource.onmessage = (ev) => {
+            try {
+                renderSensorStatus(JSON.parse(ev.data));
+            } catch (e) {
+                console.warn('[SENSOR] stream parse failed:', e);
+            }
+        };
+        sensorEventSource.onerror = () => {
+            console.warn('[SENSOR] stream error — using slow poll fallback');
+            if (!sensorPollInterval) startSensorPollingSlow();
+        };
+    }
+
+    function disconnectSensorStream() {
+        if (sensorEventSource) {
+            sensorEventSource.close();
+            sensorEventSource = null;
+        }
+    }
+
+    function startSensorPollingSlow() {
+        if (sensorPollInterval) return;
+        syncSensorFromServer();
+        sensorPollInterval = setInterval(syncSensorFromServer, 5000);
+
+        if (!sensorPollListenersAttached) {
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) syncSensorFromServer();
+            });
+            window.addEventListener('focus', () => syncSensorFromServer());
+            sensorPollListenersAttached = true;
+        }
+    }
+
+    function startSensorPolling() {
+        startSensorPollingSlow();
+    }
+
+    function stopSensorPolling() {
+        if (sensorPollInterval) {
+            clearInterval(sensorPollInterval);
+            sensorPollInterval = null;
+        }
+        disconnectSensorStream();
+    }
+
+    async function syncSensorFromServer() {
+        try {
+            const data = await apiCall('GET', `/sensor/status?_=${Date.now()}`);
+            renderSensorStatus(data);
+        } catch (e) {
+            console.warn('[SENSOR] sync failed:', e);
+        }
+    }
+
+    // =====================================================
+    // COMMAND
+    // =====================================================
+    async function sendCommand() {
+        const input = document.getElementById('commandInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const responseEl = document.getElementById('commandResponse');
+        responseEl.className = 'response-area';
+        responseEl.textContent = 'Processing...';
+
+        try {
+            const data = await apiCall('POST', '/command', { text });
+            responseEl.className = 'response-area ' + (data.success ? 'success' : 'error');
+
+            if (data.type === 'temperature') {
+                responseEl.textContent = `🌡  Temperature: ${data.temperature}°C\n💧 Humidity: ${data.humidity}%\n📡 Mode: ${data.mode}`;
+                renderSensorStatus({
+                    success: true,
+                    temperature: data.temperature,
+                    humidity: data.humidity,
+                    mode: data.mode,
+                });
+            } else if (data.type === 'timer') {
+                responseEl.textContent = `⏱  ${data.message}`;
+                if (data.success && data.duration_seconds) {
+                    serverTimerWasActive = true;
+                    startTimerDisplay(data.duration_seconds);
+                }
+            } else if (data.type === 'ai' || data.type === 'info') {
+                responseEl.textContent = data.result || data.message;
+            } else if (data.type === 'help') {
+                let help = '📋 Ask HELIX (Q&A only):\n\n' + data.available_commands.join('\n');
+                if (data.note) help += '\n\n' + data.note;
+                responseEl.textContent = help;
+            } else {
+                responseEl.textContent = data.message || data.result || JSON.stringify(data, null, 2);
+            }
+
+            loadLogs();
+        } catch (e) {
+            responseEl.className = 'response-area error';
+            responseEl.textContent = 'Connection error. Is the backend running?';
+        }
+
+        input.value = '';
+    }
+
+    function fillCommand(text) {
+        document.getElementById('commandInput').value = text;
+        document.getElementById('commandInput').focus();
+    }
+
+    function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = text || '';
+        return d.innerHTML;
+    }
+
+    function optionLetter(optionText, fallbackIndex) {
+        const m = String(optionText).match(/^([A-D])\)/i);
+        if (m) return m[1].toUpperCase();
+        return String.fromCharCode(65 + fallbackIndex);
+    }
+
+    function setQuizUiVisible(show) {
+        document.getElementById('quizAnswerArea').style.display = show ? 'block' : 'none';
+        document.getElementById('saveQuizBtn').style.display = show ? 'block' : 'none';
+        if (!show) {
+            document.getElementById('quizMcqForm').innerHTML = '';
+            currentQuizQuestions = [];
+        }
+    }
+
+    function renderQuizMcq(questions) {
+        const form = document.getElementById('quizMcqForm');
+        if (!questions || !questions.length) {
+            form.innerHTML = '<div class="empty-state">No quiz questions loaded.</div>';
+            return;
+        }
+        form.innerHTML = questions.map((q, qi) => {
+            const opts = (q.options || []).map((opt, oi) => {
+                const letter = optionLetter(opt, oi);
+                return `<label class="quiz-mcq-option">
+                    <input type="radio" name="quiz_q_${qi}" value="${letter}" />
+                    <span>${escapeHtml(opt)}</span>
+                </label>`;
+            }).join('');
+            return `<div class="quiz-q">
+                <div class="quiz-q-num">Question ${qi + 1}</div>
+                <div style="margin-bottom:8px;font-weight:500;">${escapeHtml(q.question)}</div>
+                ${opts}
+            </div>`;
+        }).join('');
+    }
+
+    const SCALE_FACTOR_MIN = 0.2;
+    const SCALE_FACTOR_MAX = 5;
+
+    function clampScaleFactor(v) {
+        const n = parseFloat(v);
+        return Number.isNaN(n) ? 1 : Math.min(SCALE_FACTOR_MAX, Math.max(SCALE_FACTOR_MIN, n));
+    }
+    function setScaleFactorInput(v) { document.getElementById('scaleFactor').value = clampScaleFactor(v); }
+    function setScalePreset(v) { setScaleFactorInput(v); }
+
+    function expEls() {
+        return {
+            box: document.getElementById('experimentResult'),
+            intro: document.getElementById('expIntroText'),
+            step: document.getElementById('expStepText'),
+            plain: document.getElementById('expPlainText'),
+        };
+    }
+
+    function showExperimentPlain(text) {
+        const { intro, step, plain } = expEls();
+        intro.textContent = '';
+        step.textContent = '';
+        plain.style.display = 'block';
+        if (plain.textContent !== text) plain.textContent = text;
+    }
+
+    function showExperimentSplit(introText, stepText) {
+        const { plain, intro, step } = expEls();
+        plain.style.display = 'none';
+        plain.textContent = '';
+        if (intro.textContent !== introText) intro.textContent = introText || '';
+        if (step.textContent !== stepText) step.textContent = stepText || '';
+    }
+
+    function buildExperimentIntro(exp) {
+        if (exp.intro) return exp.intro;
+        const parts = [];
+        if (exp.title) parts.push(`📋 ${exp.title}`);
+        if (exp.overview || exp.summary) parts.push('', exp.overview || exp.summary);
+        if (exp.materials && exp.materials.length) {
+            parts.push('', 'Materials:');
+            exp.materials.forEach(m => parts.push(`  • ${m}`));
+        }
+        return parts.join('\n');
+    }
+
+    function buildExperimentStep(exp) {
+        const step = exp.step || {};
+        const stepLine = step.line || (step.instruction ? `Step ${exp.current_step}: ${step.instruction}` : '');
+        const parts = [];
+        if (stepLine) {
+            parts.push(`▶ ${stepLine}`);
+            if (exp.current_step && exp.total_steps) {
+                parts.push(`   (${exp.current_step} of ${exp.total_steps})`);
+            }
+        }
+        if (step.safety) parts.push('', `⚠ ${step.safety}`);
+        return parts.join('\n');
+    }
+
+    function updateExperimentButtons(phase) {
+        if (phase === lastExperimentButtonPhase) return;
+        lastExperimentButtonPhase = phase;
+        const idle = phase === 'idle' || phase === 'finished';
+        document.getElementById('btnGenerateExp').style.display = (idle || phase === 'preview') ? 'inline-block' : 'none';
+        document.getElementById('btnStartRunExp').style.display = phase === 'preview' ? 'inline-block' : 'none';
+        document.getElementById('btnPrevExp').style.display = phase === 'steps' ? 'inline-block' : 'none';
+        document.getElementById('btnNextExp').style.display = phase === 'steps' ? 'inline-block' : 'none';
+        document.getElementById('btnCancelExp').style.display = (phase === 'preview' || phase === 'steps' || phase === 'quiz') ? 'inline-block' : 'none';
+        document.getElementById('expScaleRow').style.display = phase === 'preview' ? 'block' : 'none';
+    }
+
+    function experimentSyncKey(exp) {
+        if (!exp || !exp.success) return '';
+        const step = exp.step || {};
+        return [
+            exp.phase,
+            exp.current_step,
+            exp.total_steps,
+            step.line || step.instruction || '',
+            exp.title || '',
+            (exp.quiz_questions || []).length,
+        ].join('|');
+    }
+
+    function renderExperiment(exp) {
+        const { box } = expEls();
+        if (!exp || !exp.success) {
+            box.className = 'response-area error';
+            showExperimentPlain(exp?.message || 'Experiment failed.');
+            setQuizUiVisible(false);
+            updateExperimentButtons('idle');
+            lastExperimentSyncKey = null;
+            experimentActiveOnServer = false;
+            cachedExperimentIntroKey = null;
+            return;
+        }
+        if (box.className !== 'response-area success') {
+            box.className = 'response-area success';
+        }
+        lastExperimentSyncKey = experimentSyncKey(exp);
+        experimentActiveOnServer = true;
+
+        if (exp.phase === 'preview') {
+            cachedExperimentIntroKey = null;
+            updateExperimentButtons('preview');
+            if (exp.scale_factor != null) setScaleFactorInput(exp.scale_factor);
+            const parts = [`📋 ${exp.title}`, '', exp.overview || ''];
+            if (exp.materials && exp.materials.length) {
+                parts.push('', 'Materials:');
+                exp.materials.forEach(m => parts.push(`  • ${m}`));
+            }
+            const steps = exp.steps_preview || [];
+            if (steps.length) {
+                parts.push('', 'Steps (preview):');
+                steps.forEach(s => parts.push(`  ${s.line || s.instruction}`));
+            }
+            showExperimentPlain(parts.join('\n'));
+            return;
+        }
+
+        if (exp.phase === 'quiz') {
+            cachedExperimentIntroKey = null;
+            updateExperimentButtons('quiz');
+            currentQuizQuestions = exp.quiz_questions || [];
+            setQuizUiVisible(true);
+            renderQuizMcq(currentQuizQuestions);
+            showExperimentPlain(exp.message || 'Answer all questions, then Save answers.');
+            return;
+        }
+
+        setQuizUiVisible(false);
+
+        if (exp.phase === 'finished' || exp.completed) {
+            cachedExperimentIntroKey = null;
+            updateExperimentButtons('finished');
+            showExperimentPlain(exp.message || 'Experiment completed.');
+            return;
+        }
+
+        updateExperimentButtons('steps');
+        const introKey = [exp.title, ...(exp.materials || [])].join('|');
+        if (introKey !== cachedExperimentIntroKey) {
+            cachedExperimentIntroKey = introKey;
+            cachedExperimentIntroText = buildExperimentIntro(exp);
+        }
+        showExperimentSplit(cachedExperimentIntroText, buildExperimentStep(exp));
+    }
+
+    function scheduleExperimentPoll() {
+        if (experimentPollInterval) clearInterval(experimentPollInterval);
+        const ms = experimentActiveOnServer ? 3000 : 8000;
+        experimentPollInterval = setInterval(syncExperimentFromServer, ms);
+    }
+
+    function startExperimentPolling() {
+        syncExperimentFromServer();
+        scheduleExperimentPoll();
+    }
+
+    function stopExperimentPolling() {
+        if (experimentPollInterval) {
+            clearInterval(experimentPollInterval);
+            experimentPollInterval = null;
+        }
+        lastExperimentSyncKey = null;
+        experimentActiveOnServer = false;
+        experimentSyncInFlight = false;
+        lastExperimentButtonPhase = null;
+        cachedExperimentIntroKey = null;
+    }
+
+    async function syncExperimentFromServer() {
+        if (experimentSyncInFlight) return;
+        experimentSyncInFlight = true;
+        try {
+            const data = await apiCall('GET', `/experiment/status?_=${Date.now()}`);
+            if (data.success && data.experiment) {
+                const key = experimentSyncKey(data.experiment);
+                if (key !== lastExperimentSyncKey) {
+                    renderExperiment(data.experiment);
+                    scheduleExperimentPoll();
+                }
+                return;
+            }
+
+            if (experimentActiveOnServer) {
+                experimentActiveOnServer = false;
+                lastExperimentSyncKey = null;
+                cachedExperimentIntroKey = null;
+                const { box } = expEls();
+                box.className = 'response-area';
+                showExperimentPlain(data.experiment?.message || data.message || 'No active experiment.');
+                setQuizUiVisible(false);
+                updateExperimentButtons('idle');
+                setScaleFactorInput(1);
+                scheduleExperimentPoll();
+            }
+        } catch (e) {
+            console.warn('[EXP] sync failed:', e);
+        } finally {
+            experimentSyncInFlight = false;
+        }
+    }
+
+    async function generateExperiment() {
+        const name = document.getElementById('experimentInput').value.trim();
+        if (!name) { showToast('Describe your experiment first'); return; }
+        const { box } = expEls();
+        box.className = 'response-area';
+        showExperimentPlain('Generating protocol with AI...');
+        setQuizUiVisible(false);
+        try {
+            const data = await apiCall('POST', '/experiment', { name, with_quiz: document.getElementById('withQuizCheck').checked });
+            if (data.success && data.experiment) {
+                setScaleFactorInput(1);
+                renderExperiment(data.experiment);
+                showToast('Protocol generated');
+            } else {
+                box.className = 'response-area error';
+                showExperimentPlain(data.message || 'Could not generate.');
+                updateExperimentButtons('idle');
+            }
+            loadLogs();
+        } catch {
+            showExperimentPlain('Connection error.');
+            updateExperimentButtons('idle');
+        }
+    }
+
+    async function changeAmounts() {
+        const input = document.getElementById('scaleFactor');
+        const raw = parseFloat(input.value);
+        if (Number.isNaN(raw)) { showToast('Enter scale ×0.2–×5'); return; }
+        const factor = clampScaleFactor(raw);
+        if (factor !== raw) { input.value = factor; showToast(`Limited to ×${SCALE_FACTOR_MIN}–×${SCALE_FACTOR_MAX}`); }
+        try {
+            const data = await apiCall('POST', '/experiment/scale', { scale_factor: factor });
+            if (data.experiment) { renderExperiment(data.experiment); showToast(`Updated to ×${factor}`); }
+            else {
+                expEls().box.className = 'response-area error';
+                showExperimentPlain(data.message || 'Scale failed.');
+            }
+        } catch { showExperimentPlain('Connection error.'); }
+    }
+
+    async function beginExperimentRun() {
+        try {
+            const data = await apiCall('POST', '/experiment/begin');
+            if (data.experiment) { renderExperiment(data.experiment); showToast('Step 1'); }
+            else showExperimentPlain(data.message || 'Could not start.');
+            loadLogs();
+        } catch { showExperimentPlain('Connection error.'); }
+    }
+
+    async function nextExperimentStep() {
+        try {
+            const data = await apiCall('POST', '/experiment/next');
+            if (data.experiment) renderExperiment(data.experiment);
+            else showExperimentPlain(data.message || 'No active experiment.');
+            loadLogs();
+        } catch {
+            showExperimentPlain('Connection error.');
+        }
+    }
+
+    async function previousExperimentStep() {
+        try {
+            const data = await apiCall('POST', '/experiment/previous');
+            if (data.experiment) renderExperiment(data.experiment);
+            else showExperimentPlain(data.message || 'Cannot go back.');
+            loadLogs();
+        } catch {
+            showExperimentPlain('Connection error.');
+        }
+    }
+
+    async function cancelExperiment() {
+        try {
+            const data = await apiCall('POST', '/experiment/cancel');
+            const { box } = expEls();
+            box.className = 'response-area';
+            showExperimentPlain(data.message || 'Cancelled.');
+            setQuizUiVisible(false);
+            updateExperimentButtons('idle');
+            setScaleFactorInput(1);
+            loadLogs();
+        } catch {}
+    }
+
+    async function saveQuizAnswers() {
+        if (!currentQuizQuestions.length) {
+            showToast('No quiz loaded');
+            return;
+        }
+        const answers = currentQuizQuestions.map((_, qi) => {
+            const picked = document.querySelector(`input[name="quiz_q_${qi}"]:checked`);
+            return picked ? picked.value : '';
+        });
+        if (answers.some(a => !a)) {
+            showToast('Please answer all questions');
+            return;
+        }
+        showExperimentPlain('Checking answers...');
+        try {
+            const data = await apiCall('POST', '/experiment/quiz/submit', { answers });
+            if (data.experiment) renderExperiment(data.experiment);
+            else {
+                expEls().box.className = 'response-area error';
+                showExperimentPlain(data.message || 'Could not save answers.');
+            }
+            loadLogs();
+        } catch {
+            expEls().box.className = 'response-area error';
+            showExperimentPlain('Connection error.');
+        }
+    }
+
+    // =====================================================
+    // TIMER — live sync via SSE + polling (no page refresh)
+    // =====================================================
+    function applyTimerState(data) {
+        if (!data) return;
+
+        const display = document.getElementById('timerDisplay');
+        if (!display) return;
+
+        if (data.active) {
+            const remaining = data.remaining_seconds ?? 0;
+            const needsReset = !serverTimerWasActive ||
+                Math.abs(timerSeconds - remaining) > 2;
+            timerSeconds = remaining;
+            updateTimerDisplay(timerSeconds);
+            display.className = 'timer-display running';
+            if (needsReset) runLocalTimerTick();
+            serverTimerWasActive = true;
+            return;
+        }
+
+        if (!data.success && !serverTimerWasActive) return;
+
+        if (serverTimerWasActive || timerSeconds > 0 ||
+            display.classList.contains('running')) {
+            serverTimerWasActive = false;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            if (data.last_end === 'cancelled') {
+                timerSeconds = 0;
+                updateTimerDisplay(0);
+                display.className = 'timer-display';
+            } else if (data.last_end === 'finished' || timerSeconds <= 0) {
+                display.className = 'timer-display done';
+                display.textContent = 'Done!';
+                showToast('⏱ Timer finished!');
+            } else {
+                timerSeconds = 0;
+                updateTimerDisplay(0);
+                display.className = 'timer-display';
+            }
+        }
+    }
+
+    function runLocalTimerTick() {
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (timerSeconds <= 0) return;
+            timerSeconds--;
+            updateTimerDisplay(timerSeconds);
+        }, 1000);
+    }
+
+    async function connectTimerStream() {
+        disconnectTimerStream();
+        if (window.helixAuth) {
+            try {
+                const fresh = await window.helixAuth.getIdToken();
+                if (fresh) {
+                    token = fresh;
+                    localStorage.setItem('helix_token', token);
+                }
+            } catch {}
+        }
+        if (!token) return;
+
+        const url = `${BASE_URL}/timer/stream?token=${encodeURIComponent(token)}`;
+        timerEventSource = new EventSource(url);
+        timerEventSource.onmessage = (ev) => {
+            try {
+                applyTimerState(JSON.parse(ev.data));
+            } catch (e) {
+                console.warn('[TIMER] stream parse failed:', e);
+            }
+        };
+        timerEventSource.onerror = () => {
+            console.warn('[TIMER] stream error — using slow poll fallback');
+            if (!timerPollInterval) startTimerPollingSlow();
+        };
+    }
+
+    function disconnectTimerStream() {
+        if (timerEventSource) {
+            timerEventSource.close();
+            timerEventSource = null;
+        }
+    }
+
+    function startTimerPollingSlow() {
+        if (timerPollInterval) return;
+        syncTimerFromServer();
+        timerPollInterval = setInterval(syncTimerFromServer, 2000);
+
+        if (!timerPollListenersAttached) {
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) syncTimerFromServer();
+            });
+            window.addEventListener('focus', () => syncTimerFromServer());
+            timerPollListenersAttached = true;
+        }
+    }
+
+    function startTimerPolling() {
+        startTimerPollingSlow();
+    }
+
+    function stopTimerPolling() {
+        if (timerPollInterval) {
+            clearInterval(timerPollInterval);
+            timerPollInterval = null;
+        }
+        disconnectTimerStream();
+        clearInterval(timerInterval);
+        timerInterval = null;
+        serverTimerWasActive = false;
+    }
+
+    async function syncTimerFromServer() {
+        try {
+            const data = await apiCall('GET', `/timer/status?_=${Date.now()}`);
+            applyTimerState(data);
+        } catch (e) {
+            console.warn('[TIMER] sync failed:', e);
+        }
+    }
+
+    async function setTimer(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        let cmd = '';
+        if (minutes > 0 && secs > 0) cmd = `set a timer for ${minutes} minutes ${secs} seconds`;
+        else if (minutes > 0) cmd = `set a timer for ${minutes} minutes`;
+        else cmd = `set a timer for ${seconds} seconds`;
+
+        const data = await apiCall('POST', '/command', { text: cmd });
+        if (data.success) {
+            serverTimerWasActive = true;
+            startTimerDisplay(data.duration_seconds ?? seconds);
+            showToast(`Timer set for ${cmd.replace('set a timer for ', '')}`);
+        }
+    }
+
+    async function cancelTimer() {
+        const data = await apiCall('POST', '/command', { text: 'cancel timer' });
+        if (data.success) {
+            serverTimerWasActive = false;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerSeconds = 0;
+            updateTimerDisplay(0);
+            document.getElementById('timerDisplay').className = 'timer-display';
+            showToast('Timer cancelled');
+        } else {
+            showToast(data.message || 'Could not cancel timer');
+        }
+    }
+
+    function startTimerDisplay(seconds) {
+        clearInterval(timerInterval);
+        timerSeconds = seconds;
+        updateTimerDisplay(timerSeconds);
+        document.getElementById('timerDisplay').className = 'timer-display running';
+
+        timerInterval = setInterval(() => {
+            timerSeconds--;
+            updateTimerDisplay(timerSeconds);
+            if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('timerDisplay').className = 'timer-display done';
+                document.getElementById('timerDisplay').textContent = 'Done!';
+                showToast('⏱ Timer finished!');
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay(seconds) {
+        const m = Math.floor(Math.max(0, seconds) / 60).toString().padStart(2, '0');
+        const s = (Math.max(0, seconds) % 60).toString().padStart(2, '0');
+        document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    // =====================================================
+    // LOGS
+    // =====================================================
+    async function loadLogs() {
+        try {
+            const data = await apiCall('GET', '/logs');
+            const listEl = document.getElementById('logsList');
+            if (!data.success || !data.logs.length) {
+                listEl.innerHTML = '<div class="empty-state">No logs yet</div>';
+                return;
+            }
+            listEl.innerHTML = data.logs.slice(0, 20).map(log => `
+                <div class="log-entry">
+                    <div class="log-time">${log.timestamp.split(' ')[1]}</div>
+                    <div>
+                        <div class="log-data">${log.data}</div>
+                        <div class="log-user">${log.user}</div>
+                    </div>
+                </div>
+            `).join('');
+        } catch {}
+    }
+
+    function openSidePanel() {
+        document.getElementById('sideOverlay').classList.add('open');
+        document.getElementById('sidePanel').classList.add('open');
+        openMySection('experiments');
+    }
+    function closeSidePanel() {
+        document.getElementById('sideOverlay').classList.remove('open');
+        document.getElementById('sidePanel').classList.remove('open');
+    }
+    function setSideNavActive(s) {
+        document.querySelectorAll('.side-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.section === s));
+    }
+    async function openMySection(section) {
+        setSideNavActive(section);
+        const el = document.getElementById('sidePanelContent');
+        el.innerHTML = '<div class="empty-state">Loading…</div>';
+        try {
+            if (section === 'experiments') await renderMyExperimentsList(el);
+            else if (section === 'grades') await renderMyGradesList(el);
+            else if (section === 'notes') await renderMyNotesList(el);
+        } catch (e) { el.innerHTML = `<div class="empty-state">${escapeHtml(e.message)}</div>`; }
+    }
+    async function renderMyExperimentsList(el) {
+        const data = await apiCall('GET', '/my/experiments');
+        const items = data.items || [];
+        if (!items.length) { el.innerHTML = '<div class="empty-state">No completed experiments yet.</div>'; return; }
+        el.innerHTML = items.map(it => `<div class="side-list-item" onclick="showMyExperimentDetail('${it.id}')"><div class="side-list-title">${escapeHtml(it.title)}</div><div class="side-list-meta">${it.total_steps} steps</div></div>`).join('');
+    }
+    async function showMyExperimentDetail(id) {
+        const el = document.getElementById('sidePanelContent');
+        el.innerHTML = '<div class="empty-state">Loading…</div>';
+        const data = await apiCall('GET', `/my/experiments/${id}`);
+        if (!data.success) { el.textContent = data.message; return; }
+        const it = data.item;
+        const steps = (it.steps || []).map(s => `<div style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)"><b>Step ${s.step}:</b> ${escapeHtml(s.instruction)}</div>`).join('');
+        el.innerHTML = `<button class="side-back" onclick="openMySection('experiments')">← Back</button><h4>${escapeHtml(it.title)}</h4><p style="font-size:13px">${escapeHtml(it.overview||'')}</p><p><b>Materials</b></p>${(it.materials||[]).map(m=>`<div>• ${escapeHtml(m)}</div>`).join('')}<p style="margin-top:10px"><b>Steps</b></p>${steps}`;
+    }
+    async function renderMyGradesList(el) {
+        const data = await apiCall('GET', '/my/grades');
+        const items = data.items || [];
+        if (!items.length) { el.innerHTML = '<div class="empty-state">No quiz scores yet.</div>'; return; }
+        el.innerHTML = items.map(it => `<div class="side-list-item" onclick="showMyGradeDetail('${it.id}')"><div class="side-list-title">${escapeHtml(it.title)}</div><div class="side-list-meta">Score ${it.quiz_score}/${it.max_quiz_score||100}</div></div>`).join('');
+    }
+    async function showMyGradeDetail(id) {
+        const el = document.getElementById('sidePanelContent');
+        const data = await apiCall('GET', `/my/grades/${id}`);
+        if (!data.success) { el.textContent = data.message; return; }
+        const g = data.item;
+        const rows = (g.quiz_results||[]).map((r,i)=>`<div style="margin:10px 0;padding:10px;background:var(--surface-2);border-left:3px solid ${r.correct?'var(--success)':'var(--danger)'}"><b>Q${i+1}</b> ${escapeHtml(r.question)}<br>You: ${r.your_answer} · Correct: ${r.correct_answer}</div>`).join('');
+        el.innerHTML = `<button class="side-back" onclick="openMySection('grades')">← Back</button><h4>${escapeHtml(g.title)}</h4><p>Score: ${g.quiz_score}/${g.max_quiz_score||100}</p>${rows}`;
+    }
+    async function renderMyNotesList(el) {
+        const data = await apiCall('GET', '/my/notes');
+        let html = `<div class="note-form" style="margin-bottom:12px"><input id="newNoteTitle" placeholder="Title" style="width:100%;margin-bottom:6px;padding:8px"/><textarea id="newNoteBody" placeholder="Note…" style="width:100%;min-height:70px;padding:8px"></textarea><button class="btn-primary btn-sm" onclick="saveMyNote()" style="margin-top:8px">Save note</button></div>`;
+        const items = data.items || [];
+        if (!items.length) html += '<div class="empty-state">No notes yet.</div>';
+        else html += items.map(n => `<div class="side-list-item" onclick="showMyNoteDetail('${n.id}')"><div class="side-list-title">${escapeHtml(n.title)}</div></div>`).join('');
+        el.innerHTML = html;
+    }
+    async function saveMyNote() {
+        const body = document.getElementById('newNoteBody')?.value || '';
+        if (!body.trim()) { showToast('Write a note'); return; }
+        await apiCall('POST', '/my/notes', { title: document.getElementById('newNoteTitle')?.value || '', body });
+        showToast('Saved');
+        renderMyNotesList(document.getElementById('sidePanelContent'));
+    }
+    async function showMyNoteDetail(id) {
+        const data = await apiCall('GET', `/my/notes/${id}`);
+        const n = data.item;
+        document.getElementById('sidePanelContent').innerHTML = `<button class="side-back" onclick="openMySection('notes')">← Back</button><h4>${escapeHtml(n.title)}</h4><p style="white-space:pre-wrap">${escapeHtml(n.body)}</p>`;
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidePanel(); });
+    updateExperimentButtons('idle');
+
+    // =====================================================
+    // VOICE (Pi microphone only)
+    // =====================================================
+    let piDaemonActive = false;
+
+    function setVoiceUi(active, statusText) {
+        document.getElementById('voiceDot').classList.toggle('active', active);
+        if (statusText) document.getElementById('voiceStatusText').textContent = statusText;
+    }
+
+    async function refreshPiVoiceStatus() {
+        try {
+            const data = await apiCall('GET', '/voice/status');
+            piDaemonActive = !!data.daemon_running;
+            if (piDaemonActive) {
+                setVoiceUi(true, 'Pi microphone listening for Hey Helix');
+            } else if (data.hardware) {
+                setVoiceUi(false, 'Pi voice starting…');
+            } else {
+                setVoiceUi(false, 'Hardware voice unavailable');
+            }
+            return piDaemonActive;
+        } catch {
+            setVoiceUi(false, 'Could not reach voice service');
+            return false;
+        }
+    }
+
+    async function ensurePiVoiceDaemon() {
+        const running = await refreshPiVoiceStatus();
+        if (running) return;
+        try {
+            const data = await apiCall('POST', '/voice/daemon/start');
+            if (data.success) {
+                piDaemonActive = true;
+                setVoiceUi(true, 'Pi microphone listening for Hey Helix');
+                const btn = document.getElementById('btnPiDaemon');
+                if (btn) btn.textContent = 'Stop Pi voice';
+            }
+        } catch (e) {
+            console.warn('[VOICE] auto-start failed:', e);
+        }
+    }
+
+    async function togglePiDaemon() {
+        const btn = document.getElementById('btnPiDaemon');
+        try {
+            if (piDaemonActive) {
+                await apiCall('POST', '/voice/daemon/stop');
+                piDaemonActive = false;
+                setVoiceUi(false, 'Pi voice stopped');
+                btn.textContent = 'Restart Pi voice';
+                showToast('Pi voice stopped');
+            } else {
+                const data = await apiCall('POST', '/voice/daemon/start');
+                if (data.success) {
+                    piDaemonActive = true;
+                    setVoiceUi(true, 'Pi microphone listening for Hey Helix');
+                    btn.textContent = 'Stop Pi voice';
+                    showToast('Say Hey Helix near the lab microphone');
+                } else {
+                    showToast(data.message || 'Could not start Pi voice');
+                }
+            }
+        } catch {
+            showToast('Pi voice error');
+        }
+    }
+
+    // =====================================================
+    // TOAST
+    // =====================================================
+    let toastTimeout;
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+</script>
+
+</body>
+</html>

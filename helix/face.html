@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0">
+    <title>HELIX Face</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0c0c0c;
+        }
+        #faceImg {
+            width: 100vw;
+            height: 100vh;
+            object-fit: contain;
+            display: block;
+            user-select: none;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <img id="faceImg" src="/assets/faces/normal.png" alt="HELIX">
+    <script>
+        const FACES = {
+            normal: '/assets/faces/normal.png',
+            idle: '/assets/faces/idle.png',
+            thinking_listening: '/assets/faces/thinking_listening.png',
+            done: '/assets/faces/done.png',
+            happy: '/assets/faces/happy.png',
+            sad: '/assets/faces/sad.png',
+        };
+        let current = '';
+
+        async function refresh() {
+            try {
+                const res = await fetch('/face/public');
+                const data = await res.json();
+                const face = data.face || 'normal';
+                if (face === current) return;
+                current = face;
+                const img = document.getElementById('faceImg');
+                img.src = FACES[face] || FACES.normal;
+            } catch (e) {
+                console.warn('[FACE]', e);
+            }
+        }
+
+        refresh();
+        setInterval(refresh, 2000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[Unit]
+Description=HELIX Lab Assistant (voice, sensors, web UI)
+After=network-online.target graphical.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=helix
+Group=helix
+WorkingDirectory=/home/helix/helix-repo/helix
+Environment=HOME=/home/helix
+Environment=DISPLAY=:0
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+ExecStart=/home/helix/helix-repo/helix/venv/bin/python app.py
+Restart=on-failure
+RestartSec=8
+# Hardware access: Arduino serial, GPIO DHT, I2S audio
+SupplementaryGroups=gpio dialout i2c audio plugdev
+
+[Install]
+WantedBy=multi-user.target
